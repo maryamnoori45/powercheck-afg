@@ -1,40 +1,29 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
-import { buildAreaStatuses, type AreaStatus, type OutageReport } from "@/lib/outages";
+import {
+  fetchReports,
+  latestByArea,
+  normalizeRow,
+  type OutageRecord,
+  type OutageRow,
+  type Utility,
+} from "@/lib/outages";
 
 export const dynamic = "force-dynamic";
-
-type VerifiedRecord = {
-  area: string;
-  utility: "power" | "water";
-  status: string;
-  start_time: string | null;
-  end_time: string | null;
-  hours: number | null;
-  reason: string;
-  source: string;
-  last_verified: string;
-};
 
 type VerifiedDataset = {
   source: string;
   last_verified: string;
-  records: VerifiedRecord[];
-};
-
-type ApiRecord = VerifiedRecord & {
-  source_url: string;
-  last_verified: string;
+  records: OutageRow[];
 };
 
 function loadVerifiedAreas(): VerifiedDataset {
   const file = path.join(process.cwd(), "data", "areas.json");
   const data = JSON.parse(readFileSync(file, "utf8")) as VerifiedDataset;
   return {
-    source: data.source,
-    last_verified: data.last_verified,
+    source: data.source ?? "",
+    last_verified: data.last_verified ?? "",
     records: Array.isArray(data.records) ? data.records : [],
   };
 }
@@ -42,100 +31,61 @@ function loadVerifiedAreas(): VerifiedDataset {
 export async function GET() {
   try {
     const dataset = loadVerifiedAreas();
-    const records: ApiRecord[] = dataset.records.map((row) => ({
-      ...row,
-      source_url: row.source,
-      last_verified: row.last_verified || dataset.last_verified,
-    }));
+    const records: OutageRecord[] = [];
+    const seen = new Set<string>();
+    const curatedSources = new Set<string>();
 
-    // Merge any user-submitted reports from Supabase, excluding test rows.
-    let dbReports: OutageReport[] = [];
-    if (supabase) {
-      const { data, error } = await supabase
-        .from("outage_reports")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(1000);
-      if (!error) {
-        dbReports = ((data ?? []) as OutageReport[]).filter(
-          (row) => row.area && row.area.trim() !== "__test__"
-        );
+    const sourceKey = (record: OutageRecord) =>
+      `${record.area}::${record.utility}::${record.source_url}`;
+    const recordKey = (record: OutageRecord) =>
+      `${sourceKey(record)}::${record.reported_date}::${record.reason}`;
+
+    // Curated, verified, sourced records are authoritative.
+    for (const row of dataset.records) {
+      const record = normalizeRow(
+        { ...row, utility: row.utility as Utility, source: row.source_url ?? row.source },
+        dataset.last_verified,
+      );
+      if (!record) continue;
+      curatedSources.add(sourceKey(record));
+      if (seen.has(recordKey(record))) continue;
+      seen.add(recordKey(record));
+      records.push(record);
+    }
+
+    // Include additional sourced reports from Supabase, excluding test/unverified
+    // rows and duplicates of the curated dataset.
+    try {
+      const dbRows = await fetchReports();
+      for (const row of dbRows) {
+        const record = normalizeRow(row, dataset.last_verified);
+        if (!record || curatedSources.has(sourceKey(record)) || seen.has(recordKey(record))) {
+          continue;
+        }
+        seen.add(recordKey(record));
+        records.push(record);
       }
+    } catch {
+      // Verified dataset is still served if Supabase is temporarily unavailable.
     }
 
-    const verifiedAsReports: OutageReport[] = records.map((row, index) => ({
-      id: 1000 + index,
-      area: row.area,
-      utility: row.utility,
-      start_time: row.start_time,
-      end_time: row.end_time,
-      hours: row.hours,
-      reason: row.reason,
-      is_active: row.status === "out",
-      created_at: row.last_verified,
-    }));
-
-    const baseAreas = buildAreaStatuses([...dbReports, ...verifiedAsReports]);
-    const latestByAreaUtility = new Map<string, ApiRecord>();
-    for (const row of records) {
-      latestByAreaUtility.set(`${row.area}::${row.utility}`, row);
-    }
-
-    const areas: (AreaStatus & {
-      status?: string;
-      source_url?: string | null;
-      last_verified?: string | null;
-    })[] = baseAreas.map((area) => {
-      const power = area.power;
-      const water = area.water;
-      const powerSource = power
-        ? latestByAreaUtility.get(`${area.area}::power`)
-        : undefined;
-      const waterSource = water
-        ? latestByAreaUtility.get(`${area.area}::water`)
-        : undefined;
-      const primary = powerSource ?? waterSource;
-
-      return {
-        ...area,
-        status: primary?.status ?? "out",
-        source_url: primary?.source_url ?? null,
-        last_verified: primary?.last_verified ?? null,
-        power: power
-          ? {
-              ...power,
-              status: powerSource?.status ?? null,
-              source_url: powerSource?.source_url ?? null,
-              last_verified: powerSource?.last_verified ?? null,
-            }
-          : null,
-        water: water
-          ? {
-              ...water,
-              status: waterSource?.status ?? null,
-              source_url: waterSource?.source_url ?? null,
-              last_verified: waterSource?.last_verified ?? null,
-            }
-          : null,
-      };
-    });
+    records.sort((a, b) => Date.parse(b.reported_date) - Date.parse(a.reported_date));
 
     return NextResponse.json(
       {
         source: dataset.source,
         last_verified: dataset.last_verified,
         records,
-        areas,
+        areas: latestByArea(records),
       },
-      { headers: { "Cache-Control": "no-store" } }
+      { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "خطا در دریافت وضعیت";
     return NextResponse.json(
       { source: "", last_verified: null, records: [], areas: [], error: message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

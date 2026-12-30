@@ -33,14 +33,16 @@ export interface Translation {
   loadError: string;
   retry: string;
   emptySummary: string;
-  todayHours: (hours: string) => string;
+  unknownNeedsUpdate: string;
+  reportedLabel: string;
+  sourceLink: string;
   power: string;
   water: string;
   out: string;
   on: string;
   noTime: string;
   timeRange: (start: string | null, end: string | null) => string;
-  hoursUnit: (hours: string) => string;
+  durationUnit: (hours: string) => string;
   formTitle: string;
   areaLabel: string;
   areaPlaceholder: string;
@@ -50,6 +52,8 @@ export interface Translation {
   hoursLabel: string;
   hoursPlaceholder: string;
   reasonLabel: string;
+  sourceFieldLabel: string;
+  sourcePlaceholder: string;
   statusLabel: string;
   powerOut: string;
   powerOn: string;
@@ -58,6 +62,7 @@ export interface Translation {
   submit: string;
   submitting: string;
   success: string;
+  successNeedsSource: string;
   requiredArea: string;
   invalidHours: string;
   submitError: (detail: string) => string;
@@ -78,14 +83,16 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     loadError: "دسترسی به وضعیت ممکن نشد. لطفاً دوباره تلاش کنید.",
     retry: "تلاش دوباره",
     emptySummary: "هنوز گزارشی ثبت نشده است. اولین گزارش را از فرم زیر ارسال کنید.",
-    todayHours: (hours) => `امروز ${hours} ساعت`,
+    unknownNeedsUpdate: "نامعلوم / نیاز به به‌روزرسانی",
+    reportedLabel: "تاریخ گزارش",
+    sourceLink: "منبع",
     power: "برق",
     water: "آب",
     out: "قطع",
     on: "وصل",
     noTime: "زمان ثبت نشده",
     timeRange: (start, end) => `${start || "—"} تا ${end || "—"}`,
-    hoursUnit: (hours) => `${hours} ساعت`,
+    durationUnit: (hours) => `${hours} ساعت`,
     formTitle: "ثبت گزارش جدید",
     areaLabel: "منطقه / کوچه",
     areaPlaceholder: "مثلاً: کوچه سوم، کارته چهار",
@@ -95,6 +102,8 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     hoursLabel: "تعداد ساعت",
     hoursPlaceholder: "مثلاً ۴",
     reasonLabel: "دلیل قطعی",
+    sourceFieldLabel: "لینک منبع (اختیاری)",
+    sourcePlaceholder: "https://...",
     statusLabel: "وضعیت",
     powerOut: "برق قطع است",
     powerOn: "برق وصل شد",
@@ -103,6 +112,7 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     submit: "ارسال گزارش",
     submitting: "در حال ارسال...",
     success: "گزارش شما با موفقیت ثبت شد.",
+    successNeedsSource: "گزارش ثبت شد. برای نمایش در فهرست عمومی، لینک منبع اضافه کنید.",
     requiredArea: "لطفاً منطقه یا کوچه را وارد کنید.",
     invalidHours: "تعداد ساعت معتبر نیست.",
     submitError: (detail) => `ثبت گزارش ممکن نشد${detail}. لطفاً دوباره تلاش کنید.`,
@@ -126,14 +136,16 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     loadError: "وضعیت ته لاسرسی ممکن نه شو. مهرباني وکړئ بیا هڅه وکړئ.",
     retry: "بیا هڅه کول",
     emptySummary: "تر اوسه کوم راپور نه دی ثبت شوی. لومړی راپور د لاندې فارم څخه واستوئ.",
-    todayHours: (hours) => `نن ${hours} ساعته`,
+    unknownNeedsUpdate: "نامعلوم / تازه کولو ته اړتیا لري",
+    reportedLabel: "د راپور نیټه",
+    sourceLink: "سرچینه",
     power: "برېښنا",
     water: "اوبه",
     out: "پرې",
     on: "وصل",
     noTime: "وخت نه دی ثبت شوی",
     timeRange: (start, end) => `${start || "—"} تر ${end || "—"}`,
-    hoursUnit: (hours) => `${hours} ساعته`,
+    durationUnit: (hours) => `${hours} ساعته`,
     formTitle: "نوی راپور ثبتول",
     areaLabel: "سیمه / کوڅه",
     areaPlaceholder: "لکه: درېیمه کوڅه، څلورم کارته",
@@ -143,6 +155,8 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     hoursLabel: "د ساعتونو شمېر",
     hoursPlaceholder: "لکه ۴",
     reasonLabel: "د پرې کېدو لامل",
+    sourceFieldLabel: "د سرچینې لینک (اختياري)",
+    sourcePlaceholder: "https://...",
     statusLabel: "وضعیت",
     powerOut: "برېښنا پرې ده",
     powerOn: "برېښنا وصل شوه",
@@ -151,6 +165,7 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     submit: "راپور استول",
     submitting: "د استولو په حال کې...",
     success: "ستاسو راپور په بریالیتوب سره ثبت شو.",
+    successNeedsSource: "راپور ثبت شو. د عام لیست د ښودلو لپاره د سرچینې لینک اضافه کړئ.",
     requiredArea: "مهرباني وکړئ سیمه یا کوڅه ولیکئ.",
     invalidHours: "د ساعتونو شمېر سم نه دی.",
     submitError: (detail) => `راپور ثبت نه شو${detail}. مهرباني وکړئ بیا هڅه وکړئ.`,
@@ -174,14 +189,16 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     loadError: "Could not load status. Please try again.",
     retry: "Try again",
     emptySummary: "No reports yet. Submit the first report using the form below.",
-    todayHours: (hours) => `${hours} hrs today`,
+    unknownNeedsUpdate: "Unknown / needs update",
+    reportedLabel: "Reported",
+    sourceLink: "Source",
     power: "Power",
     water: "Water",
     out: "Out",
     on: "On",
     noTime: "Time not reported",
     timeRange: (start, end) => `${start || "—"} to ${end || "—"}`,
-    hoursUnit: (hours) => `${hours} hrs`,
+    durationUnit: (hours) => `${hours} hrs`,
     formTitle: "Submit a New Report",
     areaLabel: "Area / Street",
     areaPlaceholder: "e.g. 3rd Alley, Karte 4",
@@ -191,6 +208,8 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     hoursLabel: "Hours",
     hoursPlaceholder: "e.g. 4",
     reasonLabel: "Reason",
+    sourceFieldLabel: "Source link (optional)",
+    sourcePlaceholder: "https://...",
     statusLabel: "Current status",
     powerOut: "Power is out",
     powerOn: "Power is on",
@@ -199,6 +218,7 @@ export const DICTIONARIES: Record<Lang, Translation> = {
     submit: "Submit report",
     submitting: "Submitting...",
     success: "Your report has been submitted.",
+    successNeedsSource: "Report saved. Add a source link to show it in the public feed.",
     requiredArea: "Please enter the area or street.",
     invalidHours: "Please enter a valid number of hours.",
     submitError: (detail) => `Could not submit report${detail}. Please try again.`,
