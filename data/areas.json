@@ -1,0 +1,16 @@
+{
+  "source": "Public Afghan news reports (TOLOnews, Pajhwok, Kabul Times, 8am.media, Bakhtar News/DABS)",
+  "last_verified": "2026-12-30",
+  "records": [
+    {"area":"Kabul","utility":"power","status":"out","start_time":null,"end_time":null,"hours":19,"reason":"Winter rationing: residents report receiving about 4-5 hours of electricity per day","source":"https://www.tolonews.com/business/2026/12/24/kabul-residents-complain-of-power-outages","last_verified":"2026-12-30"},
+    {"area":"Kabul","utility":"power","status":"out","start_time":"21:30","end_time":"04:00","hours":6.5,"reason":"Reported daily electricity cycle: 9:30 PM to 4:00 AM","source":"https://8am.media/eng/kabul-in-the-dark-talibans-energy-failures-grind-daily-life-to-a-halt/","last_verified":"2026-12-30"},
+    {"area":"Kabul","utility":"power","status":"out","start_time":"14:00","end_time":"18:30","hours":4.5,"reason":"Reported daily electricity cycle: 2:00 PM to 6:30 PM","source":"https://8am.media/eng/kabul-in-the-dark-talibans-energy-failures-grind-daily-life-to-a-halt/","last_verified":"2026-12-30"},
+    {"area":"Kabul","utility":"power","status":"out","start_time":null,"end_time":null,"hours":19,"reason":"Summer outages: residents report less than 5 hours of supply per day","source":"https://pajhwok.com/2026/07/19/kabul-residents-decry-power-outages-dabs-links-solution-to-project-completion/","last_verified":"2026-12-30"},
+    {"area":"Herat","utility":"power","status":"out","start_time":"09:00","end_time":"20:00","hours":11,"reason":"Residents report continuous outage from 9 AM to 8 PM; irregular distribution","source":"https://8am.media/eng/herat-power-outages-rising-bills/","last_verified":"2026-12-30"},
+    {"area":"Herat","utility":"power","status":"out","start_time":"06:00","end_time":"18:00","hours":12,"reason":"Resident reports no electricity from 6 AM to 6 PM; cited repairs/technical problems","source":"https://8am.media/eng/herat-power-outages-rising-bills/","last_verified":"2026-12-30"},
+    {"area":"Herat","utility":"power","status":"out","start_time":null,"end_time":null,"hours":21,"reason":"Most days only 2-3 hours of electricity, usually without prior notice","source":"https://8am.media/eng/herat-power-outages-rising-bills/","last_verified":"2026-12-30"},
+    {"area":"Herat","utility":"power","status":"out","start_time":null,"end_time":null,"hours":96,"reason":"4-day continuous outage after transmission poles from Turkmenistan collapsed","source":"https://www.tolonews.com/index.php/node/198365","last_verified":"2026-12-30"},
+    {"area":"Herat","utility":"power","status":"out","start_time":null,"end_time":null,"hours":72,"reason":"Residents had no electricity for three nights due to technical issues","source":"https://www.tolonews.com/index.php/node/198365","last_verified":"2026-12-30"},
+    {"area":"13 provinces (incl. Kabul and Herat)","utility":"power","status":"out","start_time":null,"end_time":null,"hours":4,"reason":"DABS announced temporary power cut in 13 provinces for repairs on imported line from Uzbekistan","source":"https://www.bakhtarnews.af/en/tag/dabs?page=2","last_verified":"2026-12-30"}
+  ]
+}
